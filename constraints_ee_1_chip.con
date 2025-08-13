@@ -1,0 +1,61 @@
+################################################################################################
+## Timing and other constraints: most constraints are defined in the scenarios FUNC and TEST
+## later..
+################################################################################################
+global clock_pin
+
+set clock_pin CLK
+set CLK_name $clock_pin
+
+##########################################################################################################
+## FUNCTIONAL LOGIC
+#############################################################################################################
+
+## uncertainty takes care of skew.
+create_clock -period 10 -name CLK [get_ports CLK]
+
+## clock uncertainty will add to skew.
+set_clock_uncertainty 0.75  -setup [get_clocks CLK]
+set_clock_uncertainty 0.75  -hold  [get_clocks CLK]
+
+## clock..
+set_clock_transition  0.5 [get_clocks CLK]
+
+set_clock_latency  -max 1.5 [get_clocks CLK]
+set_clock_latency  -min 0 [get_clocks CLK]
+
+
+##input delay.
+set input_delay_max_ns 2.0
+set input_delay_min_ns 0.0
+
+##output delay
+set output_delay_max_ns 2.0
+set output_delay_min_ns 0.0
+
+# Set input delay for input ports
+set_input_delay $input_delay_max_ns -max -clock $CLK_name [get_ports {CLK RESET UART_BAUD_SWITCHES_2 UART_BAUD_SWITCHES_1 UART_BAUD_SWITCHES_0 RsRx_0 EXTERNAL_INTERRUPT_0 GPIO_DIN_8_7 GPIO_DIN_8_6 GPIO_DIN_8_5 GPIO_DIN_8_4 GPIO_DIN_8_3 GPIO_DIN_8_2 GPIO_DIN_8_1 GPIO_DIN_8_0 RWDS_0}]
+set_input_delay $input_delay_min_ns -min -clock $CLK_name [get_ports {CLK RESET UART_BAUD_SWITCHES_2 UART_BAUD_SWITCHES_1 UART_BAUD_SWITCHES_0 RsRx_0 EXTERNAL_INTERRUPT_0 GPIO_DIN_8_7 GPIO_DIN_8_6 GPIO_DIN_8_5 GPIO_DIN_8_4 GPIO_DIN_8_3 GPIO_DIN_8_2 GPIO_DIN_8_1 GPIO_DIN_8_0 RWDS_0}]
+
+# Set input and output delay for inout ports
+set_input_delay $input_delay_max_ns -max -clock $CLK_name [get_ports {DQ_inout_7 DQ_inout_6 DQ_inout_5 DQ_inout_4 DQ_inout_3 DQ_inout_2 DQ_inout_1 DQ_inout_0}]
+set_input_delay $input_delay_min_ns -min -clock $CLK_name [get_ports {DQ_inout_7 DQ_inout_6 DQ_inout_5 DQ_inout_4 DQ_inout_3 DQ_inout_2 DQ_inout_1 DQ_inout_0}]
+
+set_output_delay $output_delay_max_ns -max -clock $CLK_name [get_ports {DQ_inout_7 DQ_inout_6 DQ_inout_5 DQ_inout_4 DQ_inout_3 DQ_inout_2 DQ_inout_1 DQ_inout_0}]
+set_output_delay $output_delay_min_ns -min -clock $CLK_name [get_ports {DQ_inout_7 DQ_inout_6 DQ_inout_5 DQ_inout_4 DQ_inout_3 DQ_inout_2 DQ_inout_1 DQ_inout_0}]
+
+# Set output delay for output ports
+set_output_delay $output_delay_max_ns -max -clock $CLK_name [get_ports {LEDS_2 LEDS_1 LEDS_0 RsTx_0 CLK_OUT_0 CS_BAR_0 RST_BAR_0 GPIO_DOUT_8_7 GPIO_DOUT_8_6 GPIO_DOUT_8_5 GPIO_DOUT_8_4 GPIO_DOUT_8_3 GPIO_DOUT_8_2 GPIO_DOUT_8_1 GPIO_DOUT_8_0}]
+set_output_delay $output_delay_min_ns -min -clock $CLK_name [get_ports {LEDS_2 LEDS_1 LEDS_0 RsTx_0 CLK_OUT_0 CS_BAR_0 RST_BAR_0 GPIO_DOUT_8_7 GPIO_DOUT_8_6 GPIO_DOUT_8_5 GPIO_DOUT_8_4 GPIO_DOUT_8_3 GPIO_DOUT_8_2 GPIO_DOUT_8_1 GPIO_DOUT_8_0}]
+
+# Set load capacitance for output and inout ports
+set_load 5.0 [get_ports {LEDS_2 LEDS_1 LEDS_0 RsTx_0 CLK_OUT_0 CS_BAR_0 RST_BAR_0 GPIO_DOUT_8_7 GPIO_DOUT_8_6 GPIO_DOUT_8_5 GPIO_DOUT_8_4 GPIO_DOUT_8_3 GPIO_DOUT_8_2 GPIO_DOUT_8_1 GPIO_DOUT_8_0 DQ_inout_7 DQ_inout_6 DQ_inout_5 DQ_inout_4 DQ_inout_3 DQ_inout_2 DQ_inout_1 DQ_inout_0}]
+
+
+# for the package
+set die_width                   1875
+set die_height                  1875
+
+# a good guess.
+set power_budget                50
+
